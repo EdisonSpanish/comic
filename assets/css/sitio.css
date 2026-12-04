@@ -1,7 +1,9 @@
-/* Ajustes del sitio publicado: audio aún no disponible (se activa solo cuando el mp3 existe) */
-button.sin-audio,.zona.sin-audio{cursor:not-allowed}
-.son.sin-audio,.son-ej.sin-audio,.voc-btn.sin-audio{opacity:.4;filter:grayscale(1)}
+/* Audio aún no disponible: se ve como «próximamente», no como bloqueado. Se activa solo cuando el mp3 existe (audio-disponible.json). */
+.sin-audio{cursor:help!important}
+.son.sin-audio,.son-ej.sin-audio{opacity:.65;filter:none;border-style:dashed!important;background:transparent!important;color:var(--suave,#5b6770)!important;box-shadow:none}
+.son-ej.sin-audio::after{content:" · soon";font-size:.8em;font-weight:400}
+.voc-btn.sin-audio{opacity:.9}
+.voc-btn.sin-audio .pal::after{content:" · audio soon";font-size:.7em;font-weight:400;opacity:.8}
 .zona.sin-audio:hover,.zona.sin-audio:focus-visible{box-shadow:none}
-.voc-btn.sin-audio .pal::after{content:" · audio soon";font-size:.7em;opacity:.8}
 .aviso-audio{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:60;background:#2F4254;color:#fff;border-radius:999px;padding:.5rem 1rem;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 .aviso-audio.visible{opacity:1}
