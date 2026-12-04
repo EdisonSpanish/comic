@@ -1,8 +1,8 @@
-/* [comic] derivado de v3.7-sitios: URLS.comic + enlace de My progress
+/* [comic] derivado de v3.7-sitios: URLS.comic + enlace de My progress + refresco si la lista no incluye este sitio
    acceso-alumnos.js v3.5+sitios — login por correo (código de 6 dígitos) o con Google vía Apps Script; contraseña común como respaldo.
    El Apps Script entrega la llave de contenido y un token de sesión firmado (30 días); con ese token se guardan puntajes y se lee «My progress».
    Base v1: acceso con contraseña para alumnos de Edison Spanish (lecturas, gramática, vocabulario, juegos).
-   Mismo archivo en todos los sitios; el build sustituye {"v": 3, "salt": "Sui9BdWdCovUhC7y/GwSyg==", "iter": 310000, "token": {"acceso_cifrado": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256+HKDF-SHA256", "s": "TLKWufk2/6aWombmoUDECg==", "iv": "8kiXW+8hVBm1+eKd", "ct": "OEDVy27GFsdSGnxnE7sHJW07UOyrvXsyaY3EZS8zYmpWQVBaJ7n1qw=="}, "tokenTexto": "edisonspanish:alumnos:ok", "sitio": "comic", "api": "https://script.google.com/macros/s/AKfycbwrhSQuu150FJHnFFG0E-3r8_qLhxOxPXsTzhJ-5judVxl_DnC5jYkxcK38iy7WYKvOGg/exec", "miProgreso": "/mi-progreso/", "google": "1063328099193-0oblkhd73uko57copifh3p6p9iagu47u.apps.googleusercontent.com", "googleMock": false, "compartida": false, "llavePropia": true, "nombreSitio": "Spanish Comics"} (sal global, iteraciones y token de verificación).
+   Mismo archivo en todos los sitios; el build sustituye {"v": 3, "salt": "Sui9BdWdCovUhC7y/GwSyg==", "iter": 310000, "token": {"acceso_cifrado": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256+HKDF-SHA256", "s": "f9NZAKsHqFB/Q6ugeHeJ6w==", "iv": "AHfpMUWpW7YdjzKF", "ct": "7E1KDmeokCXuHQ2qtpTd/+F8Gmy6sUp/vXGad31slIJFwPy1fUJePA=="}, "tokenTexto": "edisonspanish:alumnos:ok", "sitio": "comic", "api": "https://script.google.com/macros/s/AKfycbwrhSQuu150FJHnFFG0E-3r8_qLhxOxPXsTzhJ-5judVxl_DnC5jYkxcK38iy7WYKvOGg/exec", "miProgreso": "/mi-progreso/", "google": "1063328099193-0oblkhd73uko57copifh3p6p9iagu47u.apps.googleusercontent.com", "googleMock": false, "compartida": false, "llavePropia": true, "nombreSitio": "Spanish Comics"} (sal global, iteraciones y token de verificación).
    - La contraseña nunca está en este archivo: se comprueba descifrando un token conocido (PBKDF2-SHA256 → HKDF → AES-256-GCM).
    - Si es correcta se guarda la LLAVE derivada (no la contraseña) en una cookie común a *.edisonspanish.com (30 días);
      en localhost / 127.0.0.1 (pruebas) y en otros dominios, en localStorage.
@@ -16,7 +16,7 @@
    API: window.EdisonAcceso = { pendiente(), desbloqueado(), probar(pw), descifrarJSON(o), descifrarTexto(o), abrir(), salir(), listo } */
 (function () {
   'use strict';
-  var CFG = {"v": 3, "salt": "Sui9BdWdCovUhC7y/GwSyg==", "iter": 310000, "token": {"acceso_cifrado": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256+HKDF-SHA256", "s": "TLKWufk2/6aWombmoUDECg==", "iv": "8kiXW+8hVBm1+eKd", "ct": "OEDVy27GFsdSGnxnE7sHJW07UOyrvXsyaY3EZS8zYmpWQVBaJ7n1qw=="}, "tokenTexto": "edisonspanish:alumnos:ok", "sitio": "comic", "api": "https://script.google.com/macros/s/AKfycbwrhSQuu150FJHnFFG0E-3r8_qLhxOxPXsTzhJ-5judVxl_DnC5jYkxcK38iy7WYKvOGg/exec", "miProgreso": "/mi-progreso/", "google": "1063328099193-0oblkhd73uko57copifh3p6p9iagu47u.apps.googleusercontent.com", "googleMock": false, "compartida": false, "llavePropia": true, "nombreSitio": "Spanish Comics"};
+  var CFG = {"v": 3, "salt": "Sui9BdWdCovUhC7y/GwSyg==", "iter": 310000, "token": {"acceso_cifrado": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256+HKDF-SHA256", "s": "f9NZAKsHqFB/Q6ugeHeJ6w==", "iv": "AHfpMUWpW7YdjzKF", "ct": "7E1KDmeokCXuHQ2qtpTd/+F8Gmy6sUp/vXGad31slIJFwPy1fUJePA=="}, "tokenTexto": "edisonspanish:alumnos:ok", "sitio": "comic", "api": "https://script.google.com/macros/s/AKfycbwrhSQuu150FJHnFFG0E-3r8_qLhxOxPXsTzhJ-5judVxl_DnC5jYkxcK38iy7WYKvOGg/exec", "miProgreso": "/mi-progreso/", "google": "1063328099193-0oblkhd73uko57copifh3p6p9iagu47u.apps.googleusercontent.com", "googleMock": false, "compartida": false, "llavePropia": true, "nombreSitio": "Spanish Comics"};
   var NOMBRE = 'es_alumnos';
   var NOMBRE_SITIOS = 'es_alumnos_sitios';
   var DOMINIO = 'edisonspanish.com';
@@ -441,11 +441,12 @@
     });
     if (!bytes || !subtle) { marcar(false); resolverListo(false); return; }
     // sitio especializado + sesión: jamás se enseña el formulario mientras no sepamos si le corresponde (ni un instante)
-    if (esPropio() && sesion && tieneSitio(CFG.sitio) === false) { sinSitio(); resolverListo(false); return; }
-    if (esPropio() && sesion && !(extras && extras.k && extras.k[CFG.sitio])) mostrarComprobando();
+    var listaSinEste = esPropio() && sesion && tieneSitio(CFG.sitio) === false;
+    if (listaSinEste && !CFG.api) { sinSitio(); resolverListo(false); return; }
+    if (esPropio() && sesion && (!(extras && extras.k && extras.k[CFG.sitio]) || listaSinEste)) mostrarComprobando();
     var apertura = probarLlaves(candidatos(null));
     if (sesion && CFG.api) {
-      var faltaLista = !(extras && extras.s), faltaLlave = esPropio() && !(extras && extras.k && extras.k[CFG.sitio]);
+      var faltaLista = !(extras && extras.s), faltaLlave = esPropio() && (!(extras && extras.k && extras.k[CFG.sitio]) || listaSinEste);
       var pedida = (faltaLista || faltaLlave) ? pedirSesion() : null;   // una sola petición, enseguida (también en sitios base, para My progress)
       if (pedida && !faltaLlave) pedida.catch(function () {});
       if (faltaLlave) apertura = apertura.catch(function () { return pedida.then(usarSesionRemota); });   // no espera a que falle el descifrado local
