@@ -84,3 +84,28 @@ a.cap-fila:hover{box-shadow:0 4px 14px rgba(47,66,84,.2)}
 .cap-fila.cerrada{opacity:.75}.cap-fila.cerrada .cn{background:#8a96a0}
 .prog-mini{position:absolute;left:0;right:0;bottom:0;height:4px}.prog-mini i{display:block;height:100%;width:0;background:var(--ok)}
 .globo-item{display:block}.globo-item .t{margin-bottom:.3rem}.globo-fig{width:100%}
+/* --- v2: hub de cómics y ejercicios nuevos --- */
+.avatar.ini.o{background:#3E5648}.avatar.ini.i{background:#6B6F7A}.avatar.ini.x{background:#8E6E53}
+.escena-nueva .burbuja .en{display:none}.escena-nueva.con-en .burbuja .en{display:block!important}
+.escena-nueva{display:grid;gap:1rem;margin-bottom:1rem}@media(min-width:56rem){.escena-nueva{grid-template-columns:1fr 1.2fr;align-items:start}}
+.esc-fig{margin:0;border:3px solid #111;border-radius:6px;overflow:hidden}.esc-fig img{display:block;width:100%}
+.mini-dialogo .burbuja{font-family:"Comic Neue",var(--serif)}.mini-dialogo .es{font-weight:700}.mini-dialogo .linea.sonando .burbuja{outline:3px solid var(--chispa)}
+.emparejar{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.col-par{display:flex;flex-direction:column;gap:.4rem}.col-par .op{width:100%;text-align:left}
+.op.par.bien{background:#E8F2EA;border-color:var(--ok);color:var(--ok)}.op.elegida{background:var(--chispa);border-color:#111;font-weight:700}
+.banco{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.7rem;margin-top:.5rem}
+.cat-caja{border:2px dashed rgba(47,66,84,.35);border-radius:12px;padding:.6rem;min-height:7rem;background:#fff;cursor:pointer}.cat-caja h4{margin:0 0 .4rem;font-family:var(--titulo)}
+.cat-dentro{display:flex;flex-wrap:wrap;gap:.3rem}.cat-dentro .op{cursor:default}.op.bien{border-color:var(--ok)}
+.frase-zona{min-height:3rem;border-bottom:3px solid var(--laguna);display:flex;flex-wrap:wrap;gap:.35rem;padding:.3rem 0;margin:.3rem 0;width:100%}
+.construir{display:block}.ficha-p{font-family:"Comic Neue",sans-serif;font-weight:700}
+.telefono{max-width:26rem;margin:.5rem auto;background:#E7DDCB;border:6px solid #2F4254;border-radius:28px;padding:1rem .8rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.msg{max-width:88%;background:#fff;border-radius:16px 16px 16px 4px;padding:.45rem .7rem;box-shadow:0 1px 2px rgba(0,0,0,.12)}.msg.mio{align-self:flex-end;background:#DCF3D0;border-radius:16px 16px 4px 16px}
+.msg .de{display:block;font-size:.75rem;font-weight:700;color:var(--laguna-osc)}.msg p{margin:.1rem 0}.chat-ops{background:transparent;padding:0;margin:.2rem 0}.chat-ops .op{padding:.2rem .6rem;min-height:34px;font-size:.95rem}
+.vis{display:inline-block;margin-right:.6rem;vertical-align:middle}.emoji-g{font-size:2.6rem;line-height:1}.reloj{display:block}
+.tienda{display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 .8rem}.producto{display:grid;justify-items:center;gap:.1rem;background:#fff;border:2px solid #111;border-radius:12px;padding:.6rem 1rem;min-width:8rem;box-shadow:4px 4px 0 rgba(0,0,0,.15)}
+.precio{background:var(--chispa);border:2px solid #111;border-radius:99px;padding:0 .6rem;font-weight:700}
+.horario table{max-width:32rem}.ej-cab{margin-bottom:.5rem}
+.intro-lib{text-align:center;padding-top:2rem}.intro-lib h1{margin:.6rem 0}
+.rejilla.lib{grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
+.comic-card .foto{aspect-ratio:4/3}.comic-card .foto img{object-fit:cover;width:100%;height:100%}
+.comic-card.pronto{opacity:.7}.foto.vacia{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#efe5d2,#efe5d2 12px,#e6dac3 12px,#e6dac3 24px)}.pronto-txt{font:1.6rem "Bangers",sans-serif;letter-spacing:.05em;color:var(--suave)}
+.cap-fila.pronto{opacity:.6}
