@@ -7,3 +7,9 @@
 .zona.sin-audio:hover,.zona.sin-audio:focus-visible{box-shadow:none}
 .aviso-audio{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:60;background:#2F4254;color:#fff;border-radius:999px;padding:.5rem 1rem;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
 .aviso-audio.visible{opacity:1}
+
+/* Con sesión y acceso comic, las filas protegidas se ven igual que las gratis (solo cambia el texto a «✓ Alumnos»). */
+.cap-fila.con-acceso,.cap-fila.cerrada.con-acceso{opacity:1;border:2px solid var(--laguna);background:#fff}
+.cap-fila.con-acceso .cn,.cap-fila.cerrada.con-acceso .cn{background:var(--laguna)}
+.cap-fila.con-acceso .estado,.cap-fila.cerrada.con-acceso .estado{color:var(--laguna-osc);font-weight:700}
+.cap-fila.con-acceso .ct,.cap-fila.cerrada.con-acceso .ct{color:inherit}
