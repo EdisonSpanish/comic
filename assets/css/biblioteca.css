@@ -1,0 +1,16 @@
+/* Biblioteca de cómics (portada con tarjetas) */
+.biblioteca .intro{margin-top:2rem}
+.biblioteca .intro h1{margin:.2rem 0 .8rem}
+.en-h{font-size:.85rem;font-weight:400;font-style:italic;color:var(--suave);margin-left:.5rem}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.3rem;margin-top:1rem}
+.tarjeta-comic{display:flex;flex-direction:column;background:var(--caja);border:3px solid #111;border-radius:12px;box-shadow:6px 6px 0 rgba(0,0,0,.25);overflow:hidden;text-decoration:none;color:inherit}
+a.tarjeta-comic:hover,a.tarjeta-comic:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(0,0,0,.3)}
+.tarjeta-comic img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 30%;border-bottom:3px solid #111}
+.tarjeta-cuerpo{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.tarjeta-cuerpo h3{margin:.2rem 0 0;font-family:"Bangers",var(--titulo);font-size:1.7rem;letter-spacing:.04em}
+.tarjeta-cuerpo p{margin:0}.tarjeta-cuerpo .en{color:var(--suave);font-style:italic;font-size:.95rem}
+.tarjeta-cuerpo .btn{align-self:flex-start;margin-top:auto}
+.tarjeta-comic.pronto{border-style:dashed;box-shadow:none;background:transparent;opacity:.7}
+.tarjeta-pronto{display:grid;place-items:center;aspect-ratio:16/9;font-size:3rem;border-bottom:3px dashed #111}
+.cap-fila.pronto{opacity:.6;cursor:default}
+.cap-fila.pronto .estado{font-style:italic}

@@ -1,0 +1,86 @@
+/* Chispa en Río Claro — capa sobre base.css (estilo del sitio médico) */
+@font-face{font-family:"Comic Neue";src:url(../fonts/ComicNeue-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Comic Neue";src:url(../fonts/ComicNeue-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Bangers";src:url(../fonts/Bangers-Regular.ttf) format("truetype");font-display:swap}
+:root{--laguna:#B5452B;--laguna-osc:#8E3420;--laguna-lavado:rgba(181,69,43,.12);--chispa:#FFD628;--fondo:#EADFCB;--caja:#FBF5EA}
+.nivel-a2{--laguna:#245A68}.nivel-b1{--laguna:#3E5648}.nivel-b2{--laguna:#2F4254}
+.marca span{color:var(--laguna)!important}
+.titulo-comic{font-family:"Bangers",var(--titulo);letter-spacing:.04em;color:var(--chispa)!important;-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #111;font-size:clamp(2.4rem,7vw,4.2rem)!important}
+.etiqueta.gratis{background:var(--chispa);color:#111;border-color:#111}
+/* avatares de iniciales */
+.avatar.ini{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;font:700 1.25rem "Comic Neue",sans-serif;color:#fff;border:3px solid #111;flex:none}
+.avatar.ini.e{background:#E0A419;color:#111}.avatar.ini.j{background:#3E5F86}.avatar.ini.t{background:#C45A38}.avatar.ini.n{background:#FCDE46;color:#111;border-radius:8px}
+/* progreso */
+.progreso-cap{margin-top:.8rem}.barra-prog{height:12px;border-radius:99px;background:rgba(47,66,84,.15);overflow:hidden}.barra-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--laguna),var(--chispa));transition:width .4s}
+.prog-txt{margin:.3rem 0 0;font-size:.95rem;color:var(--suave)}
+.prog-lista{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.4rem}
+.prog-lista li{display:flex;gap:.5rem;align-items:center;padding:.45rem .7rem;border-radius:10px;background:#fff;border:1px solid rgba(47,66,84,.15)}
+.prog-lista .m{width:1.2rem;height:1.2rem;border-radius:50%;border:2px solid var(--suave)}
+.prog-lista li.hecho{background:#E8F2EA;border-color:var(--ok)}.prog-lista li.hecho .m{background:var(--ok);border-color:var(--ok)}
+.prog-lista li.hecho .m::after{content:"✓";color:#fff;font-size:.8rem;display:block;text-align:center;line-height:1}
+/* lector */
+.lector{background:var(--caja);border-radius:var(--radio);padding:1rem;box-shadow:0 6px 24px rgba(47,66,84,.12)}
+.lector-barra{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.escenario{position:relative;margin:0;border:4px solid #111;border-radius:6px;overflow:hidden;background:#111;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.escenario img{display:block;width:100%;height:auto}
+.zonas{position:absolute;inset:0}
+.zona{position:absolute;background:transparent;border:0;border-radius:50%;cursor:pointer;padding:0}
+.zona.cartela{border-radius:4px}
+.zona:hover,.zona:focus-visible{box-shadow:0 0 0 4px var(--chispa),0 0 18px 4px rgba(255,214,40,.8)}
+.zona.sonando{box-shadow:0 0 0 5px var(--chispa),0 0 26px 8px rgba(255,214,40,.95);animation:latido 1s infinite alternate}
+@keyframes latido{to{box-shadow:0 0 0 3px var(--chispa),0 0 12px 3px rgba(255,214,40,.6)}}
+.lector-ctrl{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.8rem 0 .4rem}
+.puntos-v{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap;margin-bottom:.6rem}
+.punto-v{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid var(--pizarra);background:#fff;font:700 .95rem "Comic Neue",sans-serif;cursor:pointer}
+.punto-v.vista{background:#F4E6C2}.punto-v.actual{background:var(--laguna);color:#fff;border-color:var(--laguna)}
+.lineas-v .linea .burbuja{font-family:"Comic Neue",var(--serif)}
+.lineas-v .linea .es{font-weight:700}
+.lineas-v .cartela .burbuja{background:#FCDE46;border-radius:6px}
+.lineas-v .linea.sonando .burbuja{outline:3px solid var(--chispa);outline-offset:2px}
+/* vocabulario */
+.vocab{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.6rem;margin:0 0 1.2rem}
+.voc-btn{width:100%;text-align:left;display:grid;gap:.1rem;padding:.7rem .9rem;border-radius:12px;border:2px solid rgba(47,66,84,.2);background:#fff;cursor:pointer;font:inherit;color:inherit}
+.voc-btn:hover{border-color:var(--laguna)}.voc-btn.oido{border-color:var(--ok);background:#F2F8F3}
+.voc-btn .pal{font:700 1.1rem "Comic Neue",sans-serif}.voc-btn .tr{color:var(--suave);font-size:.92rem}.voc-btn .ej{font-style:italic;font-size:.92rem}
+/* ejercicios extra */
+.son-ej{min-height:36px;padding:.2rem .7rem;margin-left:.5rem;font-size:.95rem}
+.escribe{font:inherit;padding:.5rem .7rem;border-radius:10px;border:2px solid rgba(47,66,84,.3);min-width:14rem}
+.fila-esc{display:flex;gap:.5rem;flex-wrap:wrap;margin:.3rem 0}
+.globo-fig{position:relative;margin:.5rem 0;container-type:inline-size;border:3px solid #111;border-radius:4px;overflow:hidden;max-width:46rem}
+.globo-fig img{position:absolute;inset:0;width:100%;height:100%}
+.texto-globo{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Comic Neue",sans-serif;font-weight:700;color:#111;line-height:1.18;padding:0}
+.texto-globo span{max-width:84%}
+.texto-globo span{text-wrap:balance}
+.texto-globo.cartela{justify-content:flex-start;text-align:left}.texto-globo.cartela span{max-width:none;padding-left:2.5cqw}
+.hueco{display:inline-block;min-width:3em;border-bottom:3px solid var(--laguna);color:var(--laguna)}.hueco.lleno{color:var(--ok);border-color:var(--ok)}
+.orden-rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}
+.thumb{padding:0;border:3px solid #111;border-radius:6px;overflow:hidden;cursor:pointer;background:#111;aspect-ratio:16/10}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb:disabled{opacity:.25;cursor:default}
+.orden-sec{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:.8rem 0}
+.hueco-v{aspect-ratio:16/10;border:3px dashed rgba(47,66,84,.35);border-radius:6px;display:grid;place-items:center;font:700 1.4rem "Comic Neue",sans-serif;color:var(--suave);overflow:hidden}
+.hueco-v.lleno{border-style:solid;border-color:#111}.hueco-v img{width:100%;height:100%;object-fit:cover}
+.hueco-v.bien{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}.hueco-v.mal{border-color:var(--mal);box-shadow:0 0 0 3px var(--mal)}
+.modelo{font-style:italic;background:#fff;padding:.4rem .7rem;border-radius:8px;border-left:4px solid var(--laguna)}
+/* misterio */
+.misterio{display:grid;gap:1rem;background:#1E2A3A;color:#F3E6D0;border:3px solid #111}
+.misterio h3{color:var(--chispa)}.misterio .ayuda{color:#c9d3dc}
+.mist-img img{border:3px solid #111;border-radius:6px}
+@media(min-width:56rem){.misterio{grid-template-columns:1.1fr 1fr;align-items:start}}
+.mist-ops .op{background:#fff}.op.elegida{background:var(--chispa);border-color:#111;font-weight:700}
+.mist-lbl{display:block;margin:.8rem 0 .5rem}.mist-lbl textarea{display:block;width:100%;margin-top:.3rem;font:inherit;border-radius:10px;padding:.5rem;border:0}
+.misterio .fb.ok{color:#9fe0ae}.misterio details.rev{margin-top:.8rem}.misterio details summary{color:var(--chispa)}
+/* inicio */
+.temporada{background:var(--caja);border-radius:var(--radio);padding:1rem;margin:1.4rem 0;box-shadow:0 6px 24px rgba(47,66,84,.1);border-top:6px solid var(--laguna)}
+.temp-cab{display:grid;gap:1rem}.temp-cab img{border-radius:10px;border:3px solid #111;width:100%;aspect-ratio:16/7;object-fit:cover}
+@media(min-width:52rem){.temp-cab{grid-template-columns:22rem 1fr;align-items:center}}
+.temp-cab h2{margin:.4rem 0}.temp-cab .en{color:var(--suave);font-style:italic}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.45rem;margin-top:1rem}
+.cap-fila{position:relative;display:grid;grid-template-columns:2.2rem 1fr;grid-template-rows:auto auto;gap:0 .6rem;align-items:center;padding:.55rem .7rem;border-radius:10px;background:#fff;border:1px solid rgba(47,66,84,.15);text-decoration:none;color:inherit;overflow:hidden}
+.cap-fila .cn{grid-row:span 2;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--laguna);color:#fff;font-weight:700}
+.cap-fila .ct{font-weight:700;line-height:1.2}.cap-fila .ct small{display:block;font-weight:400;color:var(--suave)}
+.cap-fila .estado{grid-column:2;font-size:.85rem;color:var(--suave)}
+.cap-fila.abierta{border:2px solid var(--laguna)}.cap-fila.abierta .estado{color:var(--laguna-osc);font-weight:700}
+a.cap-fila:hover{box-shadow:0 4px 14px rgba(47,66,84,.2)}
+.cap-fila.cerrada{opacity:.75}.cap-fila.cerrada .cn{background:#8a96a0}
+.prog-mini{position:absolute;left:0;right:0;bottom:0;height:4px}.prog-mini i{display:block;height:100%;width:0;background:var(--ok)}
+.globo-item{display:block}.globo-item .t{margin-bottom:.3rem}.globo-fig{width:100%}
