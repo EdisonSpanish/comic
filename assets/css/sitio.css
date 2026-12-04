@@ -13,3 +13,10 @@
 .cap-fila.con-acceso .cn,.cap-fila.cerrada.con-acceso .cn{background:var(--laguna)}
 .cap-fila.con-acceso .estado,.cap-fila.cerrada.con-acceso .estado{color:var(--laguna-osc);font-weight:700}
 .cap-fila.con-acceso .ct,.cap-fila.cerrada.con-acceso .ct{color:inherit}
+
+/* Portada: tarjeta «Nuevo cómic» con imagen (mismo recorte que Chispa) y rótulo legible. */
+.comic-card.pronto{opacity:1}
+.comic-card.pronto .foto{position:relative}
+.comic-card.pronto .foto img{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}
+.comic-card.pronto .pronto-txt{position:absolute;left:0;right:0;bottom:0;z-index:1;margin:0;padding:.45rem .75rem;text-align:center;background:rgba(17,17,17,.62);color:#fff;font:1.45rem "Bangers",sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.comic-card.pronto .ico{z-index:2}
