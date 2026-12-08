@@ -18,6 +18,50 @@ function pintarDisp(){Array.prototype.forEach.call(document.querySelectorAll('[d
 try{if(/\/chispa\/t\d-cap\d\d/.test(location.pathname))fetch('audio-disponible.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){DISP=j;pintarDisp()}})['catch'](function(){})}catch(e){}
 function sonar(src,fin){if(!hay(src)){avisoAudio();if(fin)setTimeout(fin,250);return}rep.pause();rep.src=src;rep.onended=fin||null;rep.onerror=function(){avisoAudio();var f=rep.onended;rep.onended=null;if(f)setTimeout(f,250)};rep.play()['catch'](function(){})}
 function parar(){rep.pause();rep.onended=null}
+/* sonidos-ejercicios v1 */
+var SON_CLAVE = 'comic:sonido', sonCtx = null;
+function sonidoActivo() { try { return localStorage.getItem(SON_CLAVE) !== 'off'; } catch (e) { return true; } }
+// correcto: arpegio ascendente suave (do–mi–sol–do); incorrecto: dos notas graves y cortas, sin estridencia
+function sonido(ok) {
+  if (!sonidoActivo()) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    sonCtx = sonCtx || new AC();
+    if (sonCtx.state === 'suspended' && sonCtx.resume) sonCtx.resume();
+    var t0 = sonCtx.currentTime + 0.02, sal = sonCtx.createGain();
+    sal.gain.value = ok ? 0.20 : 0.16; sal.connect(sonCtx.destination);
+    var notas = ok ? [[523.25, 0, 0.32], [659.25, 0.07, 0.32], [783.99, 0.14, 0.34], [1046.5, 0.21, 0.5]]
+                   : [[246.94, 0, 0.2], [196.00, 0.13, 0.34]];
+    notas.forEach(function (n) {
+      [['sine', 1], ['triangle', ok ? 0.25 : 0.35]].forEach(function (capa) {
+        var o = sonCtx.createOscillator(), g = sonCtx.createGain(), t = t0 + n[1];
+        o.type = capa[0]; o.frequency.setValueAtTime(n[0], t);
+        if (!ok) o.frequency.exponentialRampToValueAtTime(n[0] * 0.94, t + n[2]);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(capa[1], t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+        o.connect(g); g.connect(sal); o.start(t); o.stop(t + n[2] + 0.05);
+      });
+    });
+  } catch (e) {}
+}
+function cambiarSonido(b) {
+  var on = !sonidoActivo();
+  try { localStorage.setItem(SON_CLAVE, on ? 'on' : 'off'); } catch (e) {}
+  b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🔊' : '🔇';
+  b.title = on ? 'Sound effects: on (tap to mute)' : 'Sound effects: off (tap to turn on)';
+  if (on) sonido(true);
+}
+// botón 🔊/🔇 junto al título de los ejercicios (se pone cuando aparecen los ejercicios, también tras el login)
+function crearBotonSonido() {
+  var on = sonidoActivo();
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'son-efectos';
+  b.style.cssText = 'font:inherit;font-size:1.15rem;line-height:1;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:50%;vertical-align:middle;margin-left:.4rem';
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Sound effects');
+  b.title = on ? 'Sound effects: on (tap to mute)' : 'Sound effects: off (tap to turn on)'; b.textContent = on ? '🔊' : '🔇';
+  b.addEventListener('click', function () { cambiarSonido(b); });
+  return b;
+}
 /* ---------- progreso ---------- */
 var D,CAP,LS='chispa:';
 function estado(){try{return JSON.parse(localStorage.getItem(LS+CAP)||'{}')}catch(e){return {}}}
@@ -67,8 +111,8 @@ function ejercicios(){
     function bien(){ok++;termina()}
     function botones(it,n,fila,fbTxt){var ops=h('div',{class:'opciones'}),fb=h('p',{class:'fb','aria-live':'polite'}),done=false;
       shuffle(it.o).forEach(function(o){var b=h('button',{class:'op',type:'button',text:o});b.addEventListener('click',function(){if(done)return;
-        if(o===it.a){done=true;b.classList.add('bien');fila.classList.add('bien');fb.textContent='✔ '+(fbTxt||it.fb||'');fb.className='fb ok';it.onOk&&it.onOk();bien()}
-        else{malos[n]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';setTimeout(function(){b.classList.remove('mal')},700)}});ops.appendChild(b)});
+        if(o===it.a){done=true;b.classList.add('bien');fila.classList.add('bien');fb.textContent='✔ '+(fbTxt||it.fb||'');fb.className='fb ok';sonido(true);it.onOk&&it.onOk();bien()}
+        else{malos[n]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});ops.appendChild(b)});
       fila.appendChild(ops);fila.appendChild(fb)}
     function sonBtn(src,txt){var b=h('button',{class:'btn sec son-ej',type:'button','data-audio':src,text:txt||'🔊'});b.addEventListener('click',function(){sonar(src)});return b}
     if(d.html)cuerpo.appendChild(h('div',{class:'ej-cab',html:d.html}));
@@ -84,8 +128,8 @@ function ejercicios(){
         fila.appendChild(cab);botones(it,n,fila);cuerpo.appendChild(fila)})}
     else if(d.kind==='type'||d.kind==='dictado'){total=d.items.length;d.items.forEach(function(it,n){var fila=h('div',{class:'item'}),inp=h('input',{type:'text',class:'escribe','aria-label':it.t||'Escribe lo que oyes',autocomplete:'off',spellcheck:'false'}),b=h('button',{class:'btn sec',type:'button',text:'Comprobar'}),fb=h('p',{class:'fb','aria-live':'polite'}),done=false,int=0;
         var cab=h('div',{class:'t'},[(n+1)+'. '+(it.t||'')]);if(it.say)cab.appendChild(sonBtn(it.say,'🎧 Escuchar'));fila.appendChild(cab);fila.appendChild(h('div',{class:'fila-esc'},[inp,b]));fila.appendChild(fb);
-        function ver(){if(done)return;if(it.a.some(function(a){return norm(a)===norm(inp.value)})){done=true;inp.disabled=true;fila.classList.add('bien');fb.textContent='✔ '+it.a[0];fb.className='fb ok';bien()}
-          else{malos[n]=1;int++;fb.textContent='✘ Prueba otra vez.'+(int>=2&&d.kind==='dictado'?' Pista: «'+it.a[0].split(' ').slice(0,2).join(' ')+'…»':'');fb.className='fb mal'}}
+        function ver(){if(done)return;if(it.a.some(function(a){return norm(a)===norm(inp.value)})){done=true;inp.disabled=true;fila.classList.add('bien');fb.textContent='✔ '+it.a[0];fb.className='fb ok';sonido(true);bien()}
+          else{malos[n]=1;int++;fb.textContent='✘ Prueba otra vez.'+(int>=2&&d.kind==='dictado'?' Pista: «'+it.a[0].split(' ').slice(0,2).join(' ')+'…»':'');fb.className='fb mal';sonido(false)}}
         b.addEventListener('click',ver);inp.addEventListener('keydown',function(e){if(e.key==='Enter')ver()});cuerpo.appendChild(fila)})}
     else if(d.kind==='globo'){total=d.items.length;d.items.forEach(function(it,n){var p=V[it.v],fila=h('div',{class:'item globo-item'}),fig=h('figure',{class:'globo-fig',style:'aspect-ratio:'+p.w+'/'+p.h+';max-width:min(46rem,calc(68vh*'+(p.w/p.h).toFixed(3)+'))'}),gap;
         fig.appendChild(h('img',{src:p.vacia,alt:'Viñeta '+p.n+' con los globos vacíos',loading:'lazy'}));
@@ -101,22 +145,22 @@ function ejercicios(){
       br.addEventListener('click',function(){elegido=[];$$('.thumb',rej).forEach(function(b){b.disabled=false});pinta();fb.textContent=''});
       bc.addEventListener('click',function(){if(elegido.length<d.items.length){fb.textContent='Elige todas las viñetas.';fb.className='fb';return}intentos++;var ok_=elegido.every(function(n,i){return n===d.items[i]});
         $$('li',sec).forEach(function(li,i){li.classList.toggle('bien',elegido[i]===d.items[i]);li.classList.toggle('mal',elegido[i]!==d.items[i])});
-        if(ok_){fb.textContent='✔ ¡Perfecto! Esa es la historia.';fb.className='fb ok';if(intentos>1)malos[0]=1;if(!ok)bien()}else{fb.textContent='✘ Casi. Las verdes están bien. Reinicia y prueba otra vez.';fb.className='fb mal'}});
+        if(ok_){fb.textContent='✔ ¡Perfecto! Esa es la historia.';fb.className='fb ok';sonido(true);if(intentos>1)malos[0]=1;if(!ok)bien()}else{fb.textContent='✘ Casi. Las verdes están bien. Reinicia y prueba otra vez.';fb.className='fb mal';sonido(false)}});
       cuerpo.appendChild(rej);cuerpo.appendChild(sec);cuerpo.appendChild(h('div',{class:'controles'},[bc,br]));cuerpo.appendChild(fb);pinta()}
     else if(d.kind==='emparejar'){total=d.pares.length;var izq=h('div',{class:'col-par'}),der=h('div',{class:'col-par'}),sel=null,fb=h('p',{class:'fb','aria-live':'polite'});
       shuffle(d.pares.map(function(p,i){return [p[0],i]})).forEach(function(x){var b=h('button',{class:'op par',type:'button',text:x[0],'data-i':x[1]});b.addEventListener('click',function(){if(b.disabled)return;$$('.par',izq).forEach(function(y){y.classList.remove('elegida')});b.classList.add('elegida');sel=b});izq.appendChild(b)});
       shuffle(d.pares.map(function(p,i){return [p[1],i]})).forEach(function(x){var b=h('button',{class:'op par',type:'button',text:x[1]===undefined?'':x[0],'data-i':x[1]});b.addEventListener('click',function(){if(b.disabled)return;if(!sel){fb.textContent='Primero elige a la izquierda.';fb.className='fb';return}
-        if(sel.getAttribute('data-i')===b.getAttribute('data-i')){[sel,b].forEach(function(y){y.disabled=true;y.classList.remove('elegida');y.classList.add('bien')});fb.textContent='✔ '+sel.textContent+' = '+b.textContent;fb.className='fb ok';sel=null;bien()}
-        else{malos[sel.getAttribute('data-i')]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';setTimeout(function(){b.classList.remove('mal')},700)}});der.appendChild(b)});
+        if(sel.getAttribute('data-i')===b.getAttribute('data-i')){[sel,b].forEach(function(y){y.disabled=true;y.classList.remove('elegida');y.classList.add('bien')});fb.textContent='✔ '+sel.textContent+' = '+b.textContent;fb.className='fb ok';sonido(true);sel=null;bien()}
+        else{malos[sel.getAttribute('data-i')]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});der.appendChild(b)});
       cuerpo.appendChild(h('div',{class:'emparejar'},[izq,der]));cuerpo.appendChild(fb)}
     else if(d.kind==='categorias'){total=d.items.length;var cajas=h('div',{class:'cats'}),banco=h('div',{class:'banco'}),fb=h('p',{class:'fb','aria-live':'polite'}),sel=null;
       var zonas_=d.cats.map(function(c,ci){var z=h('div',{class:'cat-caja'},[h('h4',{text:c}),h('div',{class:'cat-dentro'})]);z.addEventListener('click',function(){if(!sel)return;var it=d.items[+sel.getAttribute('data-i')];
-        if(it[1]===ci){sel.disabled=true;sel.classList.remove('elegida');sel.classList.add('bien');$('.cat-dentro',z).appendChild(sel);fb.textContent='✔';fb.className='fb ok';sel=null;bien()}else{malos[sel.getAttribute('data-i')]=1;fb.textContent='✘ «'+it[0]+'» no va aquí.';fb.className='fb mal'}});cajas.appendChild(z);return z});
+        if(it[1]===ci){sel.disabled=true;sel.classList.remove('elegida');sel.classList.add('bien');$('.cat-dentro',z).appendChild(sel);fb.textContent='✔';fb.className='fb ok';sonido(true);sel=null;bien()}else{malos[sel.getAttribute('data-i')]=1;fb.textContent='✘ «'+it[0]+'» no va aquí.';fb.className='fb mal';sonido(false)}});cajas.appendChild(z);return z});
       shuffle(d.items.map(function(it,i){return i})).forEach(function(i){var b=h('button',{class:'op',type:'button',text:d.items[i][0],'data-i':i});b.addEventListener('click',function(e){e.stopPropagation();if(b.disabled)return;$$('.op',banco).forEach(function(y){y.classList.remove('elegida')});b.classList.add('elegida');sel=b});banco.appendChild(b)});
       cuerpo.appendChild(h('p',{class:'ayuda',text:'Tap a word, then its group.'}));cuerpo.appendChild(banco);cuerpo.appendChild(cajas);cuerpo.appendChild(fb)}
     else if(d.kind==='construir'){total=d.items.length;d.items.forEach(function(it,n){var fila=h('div',{class:'item construir'}),zona=h('div',{class:'frase-zona'}),banco=h('div',{class:'banco'}),fb=h('p',{class:'fb','aria-live':'polite'}),pal=it.es.split(' '),done=false;
         fila.appendChild(h('div',{class:'t',text:(n+1)+'. '+it.en}));
-        function revisa(){var f=$$('button',zona).map(function(b){return b.textContent}).join(' ');if($$('button',zona).length<pal.length)return;if(f===it.es){done=true;fila.classList.add('bien');fb.textContent='✔ '+it.es;fb.className='fb ok';$$('button',fila).forEach(function(b){b.disabled=true});bien()}else{malos[n]=1;fb.textContent='✘ Ese orden no es correcto. Toca una palabra para quitarla.';fb.className='fb mal'}}
+        function revisa(){var f=$$('button',zona).map(function(b){return b.textContent}).join(' ');if($$('button',zona).length<pal.length)return;if(f===it.es){done=true;fila.classList.add('bien');fb.textContent='✔ '+it.es;fb.className='fb ok';sonido(true);$$('button',fila).forEach(function(b){b.disabled=true});bien()}else{malos[n]=1;fb.textContent='✘ Ese orden no es correcto. Toca una palabra para quitarla.';fb.className='fb mal';sonido(false)}}
         shuffle(pal).forEach(function(w){var b=h('button',{class:'op ficha-p',type:'button',text:w});b.addEventListener('click',function(){if(done)return;(b.parentNode===banco?zona:banco).appendChild(b);fb.textContent='';revisa()});banco.appendChild(b)});
         fila.appendChild(zona);fila.appendChild(banco);fila.appendChild(fb);cuerpo.appendChild(fila)})}
     else if(d.kind==='chat'){var tel=h('div',{class:'telefono'}),idx=0;total=d.msgs.filter(function(m){return m.o}).length;var n_=0;
@@ -138,6 +182,6 @@ function misterio(){var M=D.misterio,ops=$('.mist-ops'),fb=$('.mist-fb'),ta=$('#
 /* ---------- páginas de índice: progreso por capítulo ---------- */
 function indice(){$$('[data-cap-prog],.cap-fila[data-cap]').forEach(function(a){var id=a.getAttribute('data-cap-prog')||a.getAttribute('data-cap'),tot=+a.getAttribute('data-acts')||11,o={};try{o=JSON.parse(localStorage.getItem(LS+id)||'{}')}catch(e){}var n=Object.keys(o).length;var i=$('.prog-mini i',a);if(i)i.style.width=Math.min(100,Math.round(n/tot*100))+'%';if(n){var e=$('.estado',a);if(e)e.textContent=(n>=tot?'✔ ':'')+n+'/'+tot+(n>=tot?' · completo':' · seguir →')}})}
 function iniciar(){if(iniciado||document.querySelector('script[data-acceso-bloque]'))return;var dj=$('#datos');iniciado=true;if(!dj){indice();return}
-  D=JSON.parse(dj.textContent);CAP=D.cap;if(D.ls)LS=D.ls;D.lineas.forEach(function(l){L[l.id]=l});D.vinetas.forEach(function(p){V[p.n]=p});lector();vocab();ejercicios();misterio();pintarProgreso();pintarDisp()}
+  D=JSON.parse(dj.textContent);CAP=D.cap;if(D.ls)LS=D.ls;D.lineas.forEach(function(l){L[l.id]=l});D.vinetas.forEach(function(p){V[p.n]=p});lector();vocab();ejercicios();misterio();pintarProgreso();pintarDisp();var pc=$('.progreso-cap');if(pc&&!pc.querySelector('.son-efectos'))pc.appendChild(crearBotonSonido())}
 document.addEventListener('DOMContentLoaded',iniciar);document.addEventListener('acceso:contenido',iniciar);if(document.readyState!=='loading')iniciar();
 })();
