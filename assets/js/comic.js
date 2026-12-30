@@ -102,17 +102,65 @@ function lector(){
   mostrar(0);
 }
 function vocab(){$$('.voc-btn').forEach(function(b){b.addEventListener('click',function(){sonar(b.getAttribute('data-audio'));b.classList.add('oido')})})}
+  /* ---------- registro de errores para «Progreso web» (máx. 500 chars, JSON válido) ---------- */
+  function limpiarTxtErr(s, max) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return max && t.length > max ? t.slice(0, Math.max(1, max - 1)) + '…' : t;
+  }
+  function formatearErrores(lista, prefijo) {
+    try {
+      var MAX = 500;
+      var pre = prefijo ? limpiarTxtErr(prefijo) : '';
+      var arr = Array.isArray(lista) ? lista.filter(Boolean) : [];
+      function obj(it, lim) {
+        return {
+          n: typeof it.n === 'number' ? it.n : (+it.n || 0),
+          pregunta: limpiarTxtErr(it.pregunta, lim[0]) || '(sin enunciado)',
+          respuesta: limpiarTxtErr(it.respuesta, lim[1]) || '(sin respuesta)',
+          correcta: limpiarTxtErr(it.correcta, lim[2]) || '(sin dato)'
+        };
+      }
+      if (!arr.length) {
+        var sin = pre ? (pre + ' | sin errores') : 'sin errores';
+        return sin.length <= MAX ? sin : limpiarTxtErr(pre, MAX - 14) + ' | sin errores';
+      }
+      var sep = pre ? ' | errores: ' : 'errores: ';
+      var reserva = 150;
+      if (pre && pre.length + sep.length + reserva > MAX) pre = limpiarTxtErr(pre, Math.max(24, MAX - sep.length - reserva));
+      var base = pre + sep;
+      var niveles = [[90, 50, 50], [65, 40, 40]];
+      for (var k = 0; k < niveles.length; k++) {
+        var todo = arr.map(function (it) { return obj(it, niveles[k]); });
+        var cand = base + JSON.stringify(todo);
+        if (cand.length <= MAX) return cand;
+      }
+      var packed = [];
+      for (var i = 0; i < arr.length; i++) {
+        var next = packed.concat([obj(arr[i], niveles[1])]);
+        if ((base + JSON.stringify(next)).length <= MAX) packed = next;
+        else break;
+      }
+      if (!packed.length) {
+        var uno = [obj(arr[0], [48, 28, 28])];
+        if ((base + JSON.stringify(uno)).length <= MAX) packed = uno;
+        else packed = [obj(arr[0], [28, 18, 18])];
+      }
+      return base + JSON.stringify(packed);
+    } catch (e) { return null; }
+  }
+
 /* ---------- ejercicios ---------- */
 function ejercicios(){
   $$('.ejercicio').forEach(function(box){var key=box.getAttribute('data-key'),d=D.ex[key],num=+box.getAttribute('data-num'),cuerpo=$('.ej-cuerpo',box),res=h('p',{class:'resultado','aria-live':'polite'}),total=0,ok=0,malos={};
     if(estado()[key])box.classList.add('hecho');
+    function fallo(n,preg,resp,corr){if(!malos[n])malos[n]={n:+n+1,pregunta:preg||'',respuesta:resp||'',correcta:corr||''}}
     function termina(){var hecho=ok>=total&&total>0;res.textContent=hecho?'✔ Completado: '+ok+' de '+total+'.':ok+' de '+total+' bien.';
-      if(hecho&&!box.classList.contains('hecho-ahora')){box.classList.add('hecho','hecho-ahora');var m=Object.keys(malos);marcar(key,{aciertos:total-m.length,total:total});anuncia(key,d.titulo,num,total-m.length,total,m.length?'errores antes de acertar en: '+m.map(function(k){return +k+1}).join(', '):'sin errores')}}
+      if(hecho&&!box.classList.contains('hecho-ahora')){box.classList.add('hecho','hecho-ahora');var m=Object.keys(malos).sort(function(a,b){return +a-+b});marcar(key,{aciertos:total-m.length,total:total});anuncia(key,d.titulo,num,total-m.length,total,(function(){try{if(typeof formatearErrores==='function'){var s=formatearErrores(m.map(function(k){return malos[k]}));if(s!=null)return s}}catch(e){}return m.length?'errores antes de acertar en: '+m.map(function(k){return +k+1}).join(', '):'sin errores'})())}}
     function bien(){ok++;termina()}
     function botones(it,n,fila,fbTxt){var ops=h('div',{class:'opciones'}),fb=h('p',{class:'fb','aria-live':'polite'}),done=false;
       shuffle(it.o).forEach(function(o){var b=h('button',{class:'op',type:'button',text:o});b.addEventListener('click',function(){if(done)return;
         if(o===it.a){done=true;b.classList.add('bien');fila.classList.add('bien');fb.textContent='✔ '+(fbTxt||it.fb||'');fb.className='fb ok';sonido(true);it.onOk&&it.onOk();bien()}
-        else{malos[n]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});ops.appendChild(b)});
+        else{fallo(n,(it.say?'[audio] ':'')+(it._preg||it.t||fbTxt||''),o,it.a);b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});ops.appendChild(b)});
       fila.appendChild(ops);fila.appendChild(fb)}
     function sonBtn(src,txt){var b=h('button',{class:'btn sec son-ej',type:'button','data-audio':src,text:txt||'🔊'});b.addEventListener('click',function(){sonar(src)});return b}
     if(d.html)cuerpo.appendChild(h('div',{class:'ej-cab',html:d.html}));
@@ -129,14 +177,14 @@ function ejercicios(){
     else if(d.kind==='type'||d.kind==='dictado'){total=d.items.length;d.items.forEach(function(it,n){var fila=h('div',{class:'item'}),inp=h('input',{type:'text',class:'escribe','aria-label':it.t||'Escribe lo que oyes',autocomplete:'off',spellcheck:'false'}),b=h('button',{class:'btn sec',type:'button',text:'Comprobar'}),fb=h('p',{class:'fb','aria-live':'polite'}),done=false,int=0;
         var cab=h('div',{class:'t'},[(n+1)+'. '+(it.t||'')]);if(it.say)cab.appendChild(sonBtn(it.say,'🎧 Escuchar'));fila.appendChild(cab);fila.appendChild(h('div',{class:'fila-esc'},[inp,b]));fila.appendChild(fb);
         function ver(){if(done)return;if(it.a.some(function(a){return norm(a)===norm(inp.value)})){done=true;inp.disabled=true;fila.classList.add('bien');fb.textContent='✔ '+it.a[0];fb.className='fb ok';sonido(true);bien()}
-          else{malos[n]=1;int++;fb.textContent='✘ Prueba otra vez.'+(int>=2&&d.kind==='dictado'?' Pista: «'+it.a[0].split(' ').slice(0,2).join(' ')+'…»':'');fb.className='fb mal';sonido(false)}}
+          else{fallo(n,(it.say?'[audio] ':'')+(it.t||'Dictado'),inp.value.trim(),it.a[0]);int++;fb.textContent='✘ Prueba otra vez.'+(int>=2&&d.kind==='dictado'?' Pista: «'+it.a[0].split(' ').slice(0,2).join(' ')+'…»':'');fb.className='fb mal';sonido(false)}}
         b.addEventListener('click',ver);inp.addEventListener('keydown',function(e){if(e.key==='Enter')ver()});cuerpo.appendChild(fila)})}
     else if(d.kind==='globo'){total=d.items.length;d.items.forEach(function(it,n){var p=V[it.v],fila=h('div',{class:'item globo-item'}),fig=h('figure',{class:'globo-fig',style:'aspect-ratio:'+p.w+'/'+p.h+';max-width:min(46rem,calc(68vh*'+(p.w/p.h).toFixed(3)+'))'}),gap;
         fig.appendChild(h('img',{src:p.vacia,alt:'Viñeta '+p.n+' con los globos vacíos',loading:'lazy'}));
         p.lineas.forEach(function(id){var l=L[id],b=l.box,txt=l.es;var t=h('div',{class:'texto-globo '+l.tipo,style:'left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%;font-size:'+(42/p.w*100*(l.tipo==='cartela'?.84:1))+'cqw'});
           var span=h('span');if(id===it.linea){var i=txt.indexOf(it.hueco);span.appendChild(document.createTextNode(txt.slice(0,i)));gap=h('b',{class:'hueco',text:'____'});span.appendChild(gap);span.appendChild(document.createTextNode(txt.slice(i+it.hueco.length)))}else span.textContent=txt;t.appendChild(span);fig.appendChild(t)});
         var cab=h('div',{class:'t'},[(n+1)+'. Viñeta '+p.n+' ']);cab.appendChild(sonBtn(L[it.linea].audio,'🔊 Pista'));
-        fila.appendChild(cab);fila.appendChild(fig);botones({a:it.hueco,o:it.o,onOk:function(){gap.textContent=it.hueco;gap.classList.add('lleno')}},n,fila,L[it.linea].es);cuerpo.appendChild(fila)})}
+        fila.appendChild(cab);fila.appendChild(fig);botones({_preg:'Viñeta '+p.n+': '+L[it.linea].es.replace(it.hueco,'___'),a:it.hueco,o:it.o,onOk:function(){gap.textContent=it.hueco;gap.classList.add('lleno')}},n,fila,L[it.linea].es);cuerpo.appendChild(fila)})}
     else if(d.kind==='orden'){total=1;var elegido=[],rej=h('div',{class:'orden-rej'}),sec=h('ol',{class:'orden-sec'}),fb=h('p',{class:'fb','aria-live':'polite'}),intentos=0;
       d.items.forEach(function(){sec.appendChild(h('li',{class:'hueco-v'}))});
       function pinta(){$$('li',sec).forEach(function(li,i){li.innerHTML='';li.className='hueco-v';if(elegido[i]){li.appendChild(h('img',{src:V[elegido[i]].img,alt:'Viñeta'}));li.classList.add('lleno')}else li.appendChild(h('span',{text:i+1}))})}
@@ -145,28 +193,28 @@ function ejercicios(){
       br.addEventListener('click',function(){elegido=[];$$('.thumb',rej).forEach(function(b){b.disabled=false});pinta();fb.textContent=''});
       bc.addEventListener('click',function(){if(elegido.length<d.items.length){fb.textContent='Elige todas las viñetas.';fb.className='fb';return}intentos++;var ok_=elegido.every(function(n,i){return n===d.items[i]});
         $$('li',sec).forEach(function(li,i){li.classList.toggle('bien',elegido[i]===d.items[i]);li.classList.toggle('mal',elegido[i]!==d.items[i])});
-        if(ok_){fb.textContent='✔ ¡Perfecto! Esa es la historia.';fb.className='fb ok';sonido(true);if(intentos>1)malos[0]=1;if(!ok)bien()}else{fb.textContent='✘ Casi. Las verdes están bien. Reinicia y prueba otra vez.';fb.className='fb mal';sonido(false)}});
+        if(ok_){fb.textContent='✔ ¡Perfecto! Esa es la historia.';fb.className='fb ok';sonido(true);if(!ok)bien()}else{fallo(0,'Ordenar viñetas: '+(d.titulo||''),'Viñetas '+elegido.join('-'),'Viñetas '+d.items.join('-'));fb.textContent='✘ Casi. Las verdes están bien. Reinicia y prueba otra vez.';fb.className='fb mal';sonido(false)}});
       cuerpo.appendChild(rej);cuerpo.appendChild(sec);cuerpo.appendChild(h('div',{class:'controles'},[bc,br]));cuerpo.appendChild(fb);pinta()}
     else if(d.kind==='emparejar'){total=d.pares.length;var izq=h('div',{class:'col-par'}),der=h('div',{class:'col-par'}),sel=null,fb=h('p',{class:'fb','aria-live':'polite'});
       shuffle(d.pares.map(function(p,i){return [p[0],i]})).forEach(function(x){var b=h('button',{class:'op par',type:'button',text:x[0],'data-i':x[1]});b.addEventListener('click',function(){if(b.disabled)return;$$('.par',izq).forEach(function(y){y.classList.remove('elegida')});b.classList.add('elegida');sel=b});izq.appendChild(b)});
       shuffle(d.pares.map(function(p,i){return [p[1],i]})).forEach(function(x){var b=h('button',{class:'op par',type:'button',text:x[1]===undefined?'':x[0],'data-i':x[1]});b.addEventListener('click',function(){if(b.disabled)return;if(!sel){fb.textContent='Primero elige a la izquierda.';fb.className='fb';return}
         if(sel.getAttribute('data-i')===b.getAttribute('data-i')){[sel,b].forEach(function(y){y.disabled=true;y.classList.remove('elegida');y.classList.add('bien')});fb.textContent='✔ '+sel.textContent+' = '+b.textContent;fb.className='fb ok';sonido(true);sel=null;bien()}
-        else{malos[sel.getAttribute('data-i')]=1;b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});der.appendChild(b)});
+        else{var si=+sel.getAttribute('data-i');fallo(si,d.pares[si][0],b.textContent,d.pares[si][1]);b.classList.add('mal');fb.textContent='✘ Prueba otra vez.';fb.className='fb mal';sonido(false);setTimeout(function(){b.classList.remove('mal')},700)}});der.appendChild(b)});
       cuerpo.appendChild(h('div',{class:'emparejar'},[izq,der]));cuerpo.appendChild(fb)}
     else if(d.kind==='categorias'){total=d.items.length;var cajas=h('div',{class:'cats'}),banco=h('div',{class:'banco'}),fb=h('p',{class:'fb','aria-live':'polite'}),sel=null;
       var zonas_=d.cats.map(function(c,ci){var z=h('div',{class:'cat-caja'},[h('h4',{text:c}),h('div',{class:'cat-dentro'})]);z.addEventListener('click',function(){if(!sel)return;var it=d.items[+sel.getAttribute('data-i')];
-        if(it[1]===ci){sel.disabled=true;sel.classList.remove('elegida');sel.classList.add('bien');$('.cat-dentro',z).appendChild(sel);fb.textContent='✔';fb.className='fb ok';sonido(true);sel=null;bien()}else{malos[sel.getAttribute('data-i')]=1;fb.textContent='✘ «'+it[0]+'» no va aquí.';fb.className='fb mal';sonido(false)}});cajas.appendChild(z);return z});
+        if(it[1]===ci){sel.disabled=true;sel.classList.remove('elegida');sel.classList.add('bien');$('.cat-dentro',z).appendChild(sel);fb.textContent='✔';fb.className='fb ok';sonido(true);sel=null;bien()}else{fallo(+sel.getAttribute('data-i'),it[0],c,d.cats[it[1]]);fb.textContent='✘ «'+it[0]+'» no va aquí.';fb.className='fb mal';sonido(false)}});cajas.appendChild(z);return z});
       shuffle(d.items.map(function(it,i){return i})).forEach(function(i){var b=h('button',{class:'op',type:'button',text:d.items[i][0],'data-i':i});b.addEventListener('click',function(e){e.stopPropagation();if(b.disabled)return;$$('.op',banco).forEach(function(y){y.classList.remove('elegida')});b.classList.add('elegida');sel=b});banco.appendChild(b)});
       cuerpo.appendChild(h('p',{class:'ayuda',text:'Tap a word, then its group.'}));cuerpo.appendChild(banco);cuerpo.appendChild(cajas);cuerpo.appendChild(fb)}
     else if(d.kind==='construir'){total=d.items.length;d.items.forEach(function(it,n){var fila=h('div',{class:'item construir'}),zona=h('div',{class:'frase-zona'}),banco=h('div',{class:'banco'}),fb=h('p',{class:'fb','aria-live':'polite'}),pal=it.es.split(' '),done=false;
         fila.appendChild(h('div',{class:'t',text:(n+1)+'. '+it.en}));
-        function revisa(){var f=$$('button',zona).map(function(b){return b.textContent}).join(' ');if($$('button',zona).length<pal.length)return;if(f===it.es){done=true;fila.classList.add('bien');fb.textContent='✔ '+it.es;fb.className='fb ok';sonido(true);$$('button',fila).forEach(function(b){b.disabled=true});bien()}else{malos[n]=1;fb.textContent='✘ Ese orden no es correcto. Toca una palabra para quitarla.';fb.className='fb mal';sonido(false)}}
+        function revisa(){var f=$$('button',zona).map(function(b){return b.textContent}).join(' ');if($$('button',zona).length<pal.length)return;if(f===it.es){done=true;fila.classList.add('bien');fb.textContent='✔ '+it.es;fb.className='fb ok';sonido(true);$$('button',fila).forEach(function(b){b.disabled=true});bien()}else{fallo(n,it.en,f,it.es);fb.textContent='✘ Ese orden no es correcto. Toca una palabra para quitarla.';fb.className='fb mal';sonido(false)}}
         shuffle(pal).forEach(function(w){var b=h('button',{class:'op ficha-p',type:'button',text:w});b.addEventListener('click',function(){if(done)return;(b.parentNode===banco?zona:banco).appendChild(b);fb.textContent='';revisa()});banco.appendChild(b)});
         fila.appendChild(zona);fila.appendChild(banco);fila.appendChild(fb);cuerpo.appendChild(fila)})}
     else if(d.kind==='chat'){var tel=h('div',{class:'telefono'}),idx=0;total=d.msgs.filter(function(m){return m.o}).length;var n_=0;
       d.msgs.forEach(function(m){var mio=m.de===d.yo;var bub=h('div',{class:'msg'+(mio?' mio':'')},[h('span',{class:'de',text:m.de})]);var p=h('p');
         if(m.o){var k=n_++,partes=m.t.split('___'),hueco=h('b',{class:'hueco',text:'____'});p.appendChild(document.createTextNode(partes[0]));p.appendChild(hueco);p.appendChild(document.createTextNode(partes[1]||''));bub.appendChild(p);
-          var cont=h('div',{class:'item chat-ops'});botones({a:m.o[0],o:m.o,onOk:function(){hueco.textContent=m.o[0];hueco.classList.add('lleno')}},k,cont,'');bub.appendChild(cont)}
+          var cont=h('div',{class:'item chat-ops'});botones({_preg:m.de+': '+m.t,a:m.o[0],o:m.o,onOk:function(){hueco.textContent=m.o[0];hueco.classList.add('lleno')}},k,cont,'');bub.appendChild(cont)}
         else{p.textContent=m.t;bub.appendChild(p)}tel.appendChild(bub)});
       cuerpo.appendChild(tel)}
     else if(d.kind==='habla'){total=d.items.length;d.items.forEach(function(it,n){var fila=h('div',{class:'item'}),m=h('p',{class:'modelo',hidden:'',text:it.model}),bv=h('button',{class:'btn sec',type:'button',text:'Ver modelo'}),bd=h('button',{class:'btn',type:'button',text:'✔ Lo dije'});
